@@ -6,18 +6,26 @@ import { projects, participations, arts } from "@/app/data";
 import Card from "../../components/Card/Card";
 import Search from "../../components/Search/Search";
 import "@/app/globals.css";
+import { useI18n } from "@/i18n/LocaleProvider";
+import { readCopy } from "@/i18n/copy";
 
 const Slider = dynamic(() => import("react-slick"), {
   ssr: false,
-  loading: () => <h2 className="text-center">carregando...</h2>,
+  loading: () => <ProjectsSliderFallback />,
 });
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { Project } from "@/models/Project";
 
+function ProjectsSliderFallback() {
+  const { t } = useI18n();
+  return <h2 className="text-center">{t.loading}</h2>;
+}
+
 export default function Projects() {
   const router = useRouter();
+  const { locale, t } = useI18n();
   const [searchResults, setSearchResults] = useState<Project[] | null>(null);
   const allProjects = [...projects, ...participations, ...arts];
 
@@ -33,7 +41,7 @@ export default function Projects() {
       arrows: false,
       customPaging: function () {
         return (
-          <div className="w-3 h-3 mt-4 mx-2 bg-gray-400 rounded-full hover:bg-gray-600 transition-colors cursor-pointer" />
+          <div className="carousel-dot w-3 h-3 mt-4 mx-2 rounded-full cursor-pointer" />
         );
       },
       responsive: [
@@ -70,7 +78,17 @@ export default function Projects() {
 
   return (
     <div className="w-full">
-      <h1 className="text-center text-5xl font-bold mt-12">meus projetos</h1>
+      <style>{`
+        .slick-dots li .carousel-dot {
+          background-color: #9ca3af;
+          transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .slick-dots li.slick-active .carousel-dot {
+          background-color: var(--accent-color);
+          transform: scale(1.35);
+        }
+      `}</style>
+      <h1 className="text-center text-5xl font-bold mt-12">{t.myProjects}</h1>
       
       {/* Componente de pesquisa */}
       <div className="mt-8">
@@ -93,7 +111,7 @@ export default function Projects() {
                 <div key={project.id}>
                   <Card
                     media={firstMedia}
-                    title={project.title}
+                    title={readCopy(project.title, locale)}
                     category={project.category}
                     mediaType={mediaType}
                     onClick={() => navigateToProject(project.id)}
@@ -116,7 +134,7 @@ export default function Projects() {
                   <div key={project.id} className="px-2">
                     <Card
                       media={firstMedia}
-                      title={project.title}
+                      title={readCopy(project.title, locale)}
                       category={project.category}
                       mediaType={mediaType}
                       inCarousel
@@ -131,7 +149,7 @@ export default function Projects() {
           <hr className="mt-12 mb-12 border-gray-300" />
 
           <h1 className="text-4xl text-center font-bold mb-4">
-            projetos que participei
+            {t.participated}
           </h1>
 
           <div className="relative mb-10">
@@ -162,7 +180,7 @@ export default function Projects() {
                   <div key={project.id} className="px-2">
                     <Card
                       media={firstMedia}
-                      title={project.title}
+                      title={readCopy(project.title, locale)}
                       category={project.category}
                       mediaType={mediaType}
                       inCarousel
@@ -176,7 +194,7 @@ export default function Projects() {
 
           <hr className="mt-12 mb-12 border-gray-300" />
 
-          <h1 className="text-4xl text-center font-bold mb-4">minhas artes</h1>
+          <h1 className="text-4xl text-center font-bold mb-4">{t.myArt}</h1>
 
           <div className="relative mb-10">
             <Slider {...settings} infinite={arts.length > 4}>
@@ -188,7 +206,7 @@ export default function Projects() {
                   <div key={project.id} className="px-2">
                     <Card
                       media={firstMedia}
-                      title={project.title}
+                      title={readCopy(project.title, locale)}
                       category={project.category}
                       mediaType={mediaType}
                       inCarousel

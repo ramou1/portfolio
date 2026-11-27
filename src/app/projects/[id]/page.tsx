@@ -7,6 +7,8 @@ import { FiArrowLeft } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa";
 import { LuExternalLink } from "react-icons/lu";
 import { Project } from "@/models/Project";
+import { useI18n } from "@/i18n/LocaleProvider";
+import { readCopy } from "@/i18n/copy";
 
 // Importação básica do Lightbox
 import Lightbox from "yet-another-react-lightbox";
@@ -18,6 +20,7 @@ interface ProjectDetailProps {
 
 export default function ProjectDetail({ params }: ProjectDetailProps) {
   const router = useRouter();
+  const { locale, t } = useI18n();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
@@ -50,7 +53,7 @@ export default function ProjectDetail({ params }: ProjectDetailProps) {
   // Converter para o formato de slides que o Lightbox aceita
   const lightboxSlides = imageUrls.map(url => ({
     src: url,
-    alt: `Imagem do projeto ${project.title}`
+    alt: `${project.title[locale]}`
   }));
 
   const openLightbox = (index: number) => {
@@ -80,12 +83,12 @@ export default function ProjectDetail({ params }: ProjectDetailProps) {
         className="flex items-center text-[var(--accent-color)] hover:underline mb-8 cursor-pointer"
       >
         <FiArrowLeft size={24} className="mr-2" />
-        <h1 className="text-2xl">voltar</h1>
+        <h1 className="text-2xl">{t.back}</h1>
       </button>
 
       <div className="flex flex-col lg:flex-row gap-12 mt-6">
         <div className="lg:w-2/5">
-          <h1 className="text-5xl">{project.title}</h1>
+          <h1 className="text-5xl">{readCopy(project.title, locale)}</h1>
           <div className="mt-2 mb-4">
             <span className="inline-block text-white bg-[var(--accent-color)] rounded-full px-4 py-1 text-xs font-semibold uppercase transition-all duration-300 hover:scale-105">
               {project.category}
@@ -103,7 +106,7 @@ export default function ProjectDetail({ params }: ProjectDetailProps) {
               </div>
             )}
           </div>
-          <p className="mb-6 text-lg">{project.description}</p>
+          <p className="mb-6 text-lg">{readCopy(project.description, locale)}</p>
 
           <div className="mt-12">
             {project.repoLink && (
@@ -113,9 +116,9 @@ export default function ProjectDetail({ params }: ProjectDetailProps) {
                   window.open(project.repoLink, "_blank", "noopener,noreferrer")
                 }
                 className="cursor-pointer flex items-center mt-6 px-6 py-2 bg-transparent text-[var(--teal-color)] border-2 border-[var(--teal-color)] rounded-full text-xl md:text-base font-semibold transition-all duration-300 hover:bg-[var(--teal-color)] hover:text-[var(--hover-color)]"
-                aria-label={project.ariaLabel}
+                aria-label={readCopy(project.ariaLabel, locale)}
               >
-                acessar repositório
+                {t.openRepo}
                 <FaGithub className="ml-2" size={20} />
               </button>
             )}
@@ -131,9 +134,9 @@ export default function ProjectDetail({ params }: ProjectDetailProps) {
                   )
                 }
                 className="cursor-pointer flex items-center mt-6 px-6 py-2 bg-transparent text-[var(--border-color)] border-2 border-[var(--border-color)] rounded-full text-xl md:text-base font-semibold transition-all duration-300 hover:bg-[var(--border-color)] hover:text-[var(--hover-color)]"
-                aria-label={project.ariaLabel}
+                aria-label={readCopy(project.ariaLabel, locale)}
               >
-                visitar projeto
+                {t.visitProject}
                 <LuExternalLink className="ml-2" size={20} />
               </button>
             )}
@@ -168,7 +171,7 @@ export default function ProjectDetail({ params }: ProjectDetailProps) {
                   >
                     <Image
                       src={mediaUrl}
-                      alt={`Imagem ${index + 1} do projeto ${project.title}`}
+                      alt={`${readCopy(project.altText, locale)} ${index + 1}`}
                       width={800}
                       height={500}
                       className="w-full h-auto max-h-[600px] object-contain transition-transform duration-300 hover:scale-105"
@@ -200,7 +203,7 @@ export default function ProjectDetail({ params }: ProjectDetailProps) {
                 >
                   <Image
                     src={project.slideImage}
-                    alt={`Slide do projeto ${project.title}`}
+                    alt={readCopy(project.altText, locale)}
                     width={800}
                     height={500}
                     className="w-full h-auto max-h-[600px] object-contain transition-transform duration-300 hover:scale-105"

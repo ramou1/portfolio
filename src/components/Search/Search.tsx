@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { FiSearch, FiX, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { Project } from "@/models/Project";
+import { searchableCopy } from "@/i18n/copy";
+import { useI18n } from "@/i18n/LocaleProvider";
 
 interface SearchProps {
   className?: string;
@@ -10,6 +12,7 @@ interface SearchProps {
 }
 
 export default function Search({ className = "", allProjects, onSearch }: SearchProps) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -28,8 +31,8 @@ export default function Search({ className = "", allProjects, onSearch }: Search
     const normalizedTerm = term.toLowerCase().trim();
     
     return allProjects.filter(project => {
-      const titleMatch = project.title.toLowerCase().includes(normalizedTerm);
-      const descriptionMatch = project.description.toLowerCase().includes(normalizedTerm);
+      const titleMatch = searchableCopy(project.title).includes(normalizedTerm);
+      const descriptionMatch = searchableCopy(project.description).includes(normalizedTerm);
       const toolsMatch = project.tools ? 
         project.tools.some(tool => tool.toLowerCase().includes(normalizedTerm)) : 
         false;
@@ -111,10 +114,10 @@ export default function Search({ className = "", allProjects, onSearch }: Search
           <button
             onClick={toggleSearch}
             className="p-2 rounded-full text-[var(--accent-color)] hover:bg-white/80 transition-all duration-300 flex items-center space-x-2"
-            aria-label="Pesquisar projetos"
+            aria-label={t.searchProjects}
           >
             <FiSearch size={24} />
-            <span className="text-sm font-medium">Pesquisar projetos</span>
+            <span className="text-sm font-medium">{t.searchProjects}</span>
           </button>
         ) : (
           <div className="w-full max-w-2xl relative">
@@ -123,7 +126,7 @@ export default function Search({ className = "", allProjects, onSearch }: Search
               <input
                 ref={inputRef}
                 type="text"
-                placeholder="Pesquisar por projetos, ferramentas ou descrição..."
+                placeholder={t.searchPlaceholder}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="flex-grow border-none focus:outline-none text-sm"
@@ -133,7 +136,7 @@ export default function Search({ className = "", allProjects, onSearch }: Search
                 <button
                   onClick={clearSearch}
                   className="ml-2 p-1 text-gray-500 hover:text-gray-800 transition-colors"
-                  aria-label="Limpar pesquisa"
+                  aria-label={t.clearSearch}
                 >
                   <FiX size={20} />
                 </button>
@@ -141,7 +144,7 @@ export default function Search({ className = "", allProjects, onSearch }: Search
             </div>
             {searchTerm && searchTerm.length >= MIN_SEARCH_LENGTH && totalResults > 0 && (
               <div className="mt-2 text-center text-sm text-gray-600">
-                mostrando {((currentPage - 1) * RESULTS_PER_PAGE) + 1} - {Math.min(currentPage * RESULTS_PER_PAGE, totalResults)} de {totalResults} resultados
+                {t.showing} {((currentPage - 1) * RESULTS_PER_PAGE) + 1} - {Math.min(currentPage * RESULTS_PER_PAGE, totalResults)} {t.of} {totalResults} {t.results}
               </div>
             )}
             {totalPages > 1 && (
@@ -150,18 +153,18 @@ export default function Search({ className = "", allProjects, onSearch }: Search
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
                   className={`p-1 rounded-full ${currentPage === 1 ? 'text-gray-400' : 'text-[var(--accent-color)] hover:bg-white/80'}`}
-                  aria-label="Página anterior"
+                  aria-label={t.previousPage}
                 >
                   <FiChevronLeft size={20} />
                 </button>
                 <span className="text-sm text-gray-600">
-                  Página {currentPage} de {totalPages}
+                  {t.page} {currentPage} {t.of} {totalPages}
                 </span>
                 <button
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
                   className={`p-1 rounded-full ${currentPage === totalPages ? 'text-gray-400' : 'text-[var(--accent-color)] hover:bg-white/80'}`}
-                  aria-label="Próxima página"
+                  aria-label={t.nextPage}
                 >
                   <FiChevronRight size={20} />
                 </button>

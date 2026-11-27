@@ -4,13 +4,17 @@ import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { projects, featuredProjects } from "./data";
 import Card from "../components/Card/Card";
 import { useSetLoading } from "../components/Loader/LoadingProvider";
+import { useI18n } from "@/i18n/LocaleProvider";
+import { readCopy } from "@/i18n/copy";
 
 function HomeContent() {
   const router = useRouter();
   const setLoading = useSetLoading();
+  const { locale, t } = useI18n();
 
   const featuredSlides = projects.filter(
     (project) => project.showSlide && project.slideImage
@@ -73,7 +77,7 @@ function HomeContent() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
         className="relative w-full h-[300px] md:h-[600px] mx-auto mb-8 overflow-hidden rounded-3xl shadow-lg cursor-pointer"
-        aria-label="Carrossel de projetos em destaque"
+        aria-label={t.carousel}
       >
         {featuredSlides.map((project: any, index: any) => {
           const isVideo = project.slideImage.endsWith(".mp4");
@@ -102,10 +106,13 @@ function HomeContent() {
                   playsInline
                 />
               ) : (
-                <img
+                <Image
                   src={project.slideImage}
-                  alt={project.altText || project.title}
-                  className="w-full h-full object-cover"
+                  alt={readCopy(project.altText, locale)}
+                  fill
+                  priority={index === 0}
+                  sizes="(max-width: 1280px) 100vw, 1280px"
+                  className="object-cover"
                 />
               )}
             </motion.div>
@@ -137,7 +144,7 @@ function HomeContent() {
         transition={{ duration: 0.6 }}
         className="text-5xl text-center font-bold mt-12"
       >
-        meus projetos
+        {t.myProjects}
       </motion.h1>
 
       {/* Seção de projetos em destaque */}
@@ -158,7 +165,7 @@ function HomeContent() {
                 <Card
                   media={firstMedia}
                   mediaType={mediaType}
-                  title={project.title}
+                  title={readCopy(project.title, locale)}
                   category={project.category}
                   onClick={() => navigateToProject(project.id)}
                 />
@@ -179,7 +186,7 @@ function HomeContent() {
               className="mt-8 px-6 py-2 bg-transparent text-[var(--button-text-color)] border-2 border-[var(--button-text-color)] rounded-full text-xl md:text-base font-semibold transition-all duration-300 hover:bg-[var(--button-text-color)] hover:text-[var(--hover-color)]"
               onClick={() => setLoading(true)}
             >
-              ver todos os projetos
+              {t.viewAll}
             </Link>
           </motion.div>
         </div>
@@ -190,7 +197,7 @@ function HomeContent() {
 
 export default function RootPage() {
   return (
-    <Suspense fallback={<div>Carregando...</div>}>
+    <Suspense fallback={null}>
       <HomeContent />
     </Suspense>
   );

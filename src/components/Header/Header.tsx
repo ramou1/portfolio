@@ -2,8 +2,11 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useI18n } from "@/i18n/LocaleProvider";
+import type { Locale } from "@/i18n/copy";
 
 const Header = () => {
+  const { locale, setLocale, t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [confirmationOpen, setConfirmationOpen] = useState(false);
@@ -96,7 +99,7 @@ const Header = () => {
           <Link href="/" className="logo-link">
             <Image
               src={currentLogo}
-              alt="Logotipo do site escrito Ramon"
+              alt={t.logoAlt}
               height={35}
               width={91}
               className="h-[35px] w-auto"
@@ -105,7 +108,7 @@ const Header = () => {
         </div>
 
         <div className="absolute left-1/2 transform -translate-x-1/2 bg-[#cbd6ae] text-gray-700 px-3 py-1 rounded-xl text-xs font-medium">
-          dev frontend
+          {t.role}
         </div>
 
         <div
@@ -152,7 +155,7 @@ const Header = () => {
                 className="text-[var(--text-color)] hover:text-[var(--accent-color)] font-medium text-xl md:text-base transition-colors duration-300"
                 onClick={() => setMenuOpen(false)}
               >
-                projetos
+                {t.projects}
               </Link>
             </li>
             <li className={`${menuOpen ? "my-6 text-center" : "ml-8"}`}>
@@ -161,7 +164,7 @@ const Header = () => {
                 className="text-[var(--text-color)] hover:text-[var(--accent-color)] font-medium text-xl md:text-base transition-colors duration-300"
                 onClick={() => setMenuOpen(false)}
               >
-                sobre
+                {t.about}
               </Link>
             </li>
             <li className={`${menuOpen ? "my-6 text-center" : "ml-8"}`}>
@@ -169,15 +172,34 @@ const Header = () => {
                 onClick={scrollToFooter}
                 className="text-[var(--text-color)] hover:text-[var(--accent-color)] font-medium text-xl md:text-base transition-colors duration-300"
               >
-                contato
+                {t.contact}
               </button>
+            </li>
+            <li className={`${menuOpen ? "my-6 text-center" : "ml-8"}`}>
+              <div className="flex items-center gap-1" aria-label={t.languageLabel}>
+                {(["pt", "en"] as Locale[]).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setLocale(option)}
+                    className={`px-2 py-1 text-xs font-semibold uppercase rounded-full border transition-colors duration-300 ${
+                      locale === option
+                        ? "border-[var(--accent-color)] text-[var(--accent-color)]"
+                        : "border-transparent text-[var(--text-color)] hover:text-[var(--accent-color)]"
+                    }`}
+                    aria-pressed={locale === option}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
             </li>
             <li className={`${menuOpen ? "my-6 text-center" : "ml-8"}`}>
               <button
                 onClick={requestThemeChange}
                 className="border border-[var(--border-color)] px-4 py-2 rounded-full text-[var(--border-color)] text-lg md:text-xs hover:bg-[var(--border-color)] hover:text-[var(--hover-color)] transition-all duration-300"
               >
-                {darkMode ? "☀️ light mode" : "🌙 dark mode"}
+                {darkMode ? `☀️ ${t.lightMode}` : `🌙 ${t.darkMode}`}
               </button>
             </li>
           </ul>
@@ -187,20 +209,20 @@ const Header = () => {
           <div className="fixed inset-0 bg-black/80 flex justify-center items-center z-[2000]">
             <div className="bg-stone-700 p-8 rounded-lg w-[90%] max-w-[400px] text-center shadow-lg border-1 border-stone-600">
               <p className="text-lg md:text-base text-white">
-                deseja alterar para o {darkMode ? "modo claro" : "modo escuro"}?
+                {darkMode ? t.confirmLight : t.confirmDark}
               </p>
               <div className="flex justify-center gap-4 mt-6">
                 <button
                   onClick={confirmAction}
                   className="bg-[var(--accent-color)] text-lg md:text-base text-white py-2 px-6 rounded-full font-medium transition-colors duration-300"
                 >
-                  confirmar
+                  {t.confirm}
                 </button>
                 <button
                   onClick={cancelAction}
                   className="bg-stone-700 hover:bg-stone-600 text-lg md:text-base text-stone-100 py-2 px-6 rounded-full font-medium border border-stone-600 transition-colors duration-300"
                 >
-                  cancelar
+                  {t.cancel}
                 </button>
               </div>
             </div>
